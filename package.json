@@ -1,0 +1,12 @@
+{
+  "name": "adaptive-learning-prototype",
+  "version": "1.0.0",
+  "description": "AI in Personalized Learning and Educational Support Systems Prototype",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  }
+}

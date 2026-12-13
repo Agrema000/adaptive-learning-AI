@@ -1,0 +1,155 @@
+{
+  "students": {
+    "U20CS1017": {
+      "name": "Abdullahi Grema",
+      "matric": "U20CS1017",
+      "nickname": "boos",
+      "overallScore": 67,
+      "mastery": {
+        "Algorithms & Complexity": 50,
+        "Data Structures": 50,
+        "Artificial Intelligence": 100
+      },
+      "recommendations": [
+        {
+          "topic": "Algorithms & Complexity",
+          "score": 50,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Start with visual intuition: Big-O counts how steps grow as input size (n) grows. Halving each step gives O(log n); scanning one by one gives O(n).",
+          "drillTip": "Practice spotting halving vs. linear loops before memorizing formulas."
+        },
+        {
+          "topic": "Data Structures",
+          "score": 50,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Think of data structures as containers with clear rules: Stack = LIFO (last in, first out), Queue = FIFO (first in, first out), Hash Table = direct key-to-index lookup.",
+          "drillTip": "Sketch 4-item diagrams and trace push/pop or enqueue/dequeue step by step."
+        },
+        {
+          "topic": "Artificial Intelligence",
+          "score": 100,
+          "status": "Mastered — Ready for Enrichment",
+          "level": "Advanced Enrichment Mode (≥ 80%)",
+          "summary": "Mastery achieved! Explore Deep Knowledge Tracing and syllabus-grounded RAG/Socratic tutoring guardrails.",
+          "drillTip": "Evaluate hallucination prevention and pedagogical alignment."
+        }
+      ],
+      "updatedAt": "2026-12-13T09:55:10.419Z"
+    },
+    "U24CS1018": {
+      "name": "Amina Bello",
+      "matric": "U24CS1018",
+      "overallScore": 50,
+      "mastery": {
+        "Algorithms & Complexity": 100,
+        "Data Structures": 0,
+        "Artificial Intelligence": 50
+      },
+      "recommendations": [
+        {
+          "topic": "Algorithms & Complexity",
+          "score": 100,
+          "status": "Mastered — Ready for Enrichment",
+          "level": "Advanced Enrichment Mode (≥ 80%)",
+          "summary": "Strong grasp of complexity! Challenge yourself with recurrence relations (Master Theorem) and amortized analysis on dynamic arrays and graph traversals.",
+          "drillTip": "Ready for synthesis problems combining recursion trees and dynamic programming."
+        },
+        {
+          "topic": "Data Structures",
+          "score": 0,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Think of Data Structures as containers with strict access rules: Stack = pile of books (LIFO), Queue = bank line (FIFO), Hash Table = labeled lockers for instant lookup.",
+          "drillTip": "Draw small 4-element diagrams and trace push/pop or enqueue/dequeue step by step."
+        },
+        {
+          "topic": "Artificial Intelligence",
+          "score": 50,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Core mental model: Supervised Learning learns from labeled examples (input + right answer). Categories = Classification; Numbers = Regression.",
+          "drillTip": "Ask yourself: \"Is the output a label/group or a measured number?\""
+        }
+      ],
+      "updatedAt": "2026-12-13T09:11:25.321Z"
+    },
+    "U21CS1017": {
+      "name": "Yakubu Babashuwa",
+      "matric": "U21CS1017",
+      "nickname": "boss",
+      "overallScore": 17,
+      "mastery": {
+        "Algorithms & Complexity": 0,
+        "Data Structures": 0,
+        "Artificial Intelligence": 50
+      },
+      "recommendations": [
+        {
+          "topic": "Algorithms & Complexity",
+          "score": 0,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Start with visual intuition: Big-O counts how steps grow as input size (n) grows. Halving each step gives O(log n); scanning one by one gives O(n).",
+          "drillTip": "Practice spotting halving vs. linear loops before memorizing formulas."
+        },
+        {
+          "topic": "Data Structures",
+          "score": 0,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Think of data structures as containers with clear rules: Stack = LIFO (last in, first out), Queue = FIFO (first in, first out), Hash Table = direct key-to-index lookup.",
+          "drillTip": "Sketch 4-item diagrams and trace push/pop or enqueue/dequeue step by step."
+        },
+        {
+          "topic": "Artificial Intelligence",
+          "score": 50,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Core idea: Supervised Learning learns from labeled examples. Classification outputs categories/labels; Regression outputs continuous numbers.",
+          "drillTip": "Ask: \"Is the prediction a label/class or a continuous number?\""
+        }
+      ],
+      "updatedAt": "2026-12-13T22:02:58.693Z"
+    },
+    "U24CS1050": {
+      "name": "Abdullahi Grema",
+      "matric": "U24CS1050",
+      "nickname": "Chief",
+      "overallScore": 33,
+      "mastery": {
+        "Algorithms & Complexity": 0,
+        "Data Structures": 0,
+        "Artificial Intelligence": 100
+      },
+      "recommendations": [
+        {
+          "topic": "Algorithms & Complexity",
+          "score": 0,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Start with visual intuition: Big-O counts how steps grow as input size (n) grows. Halving each step gives O(log n); scanning one by one gives O(n).",
+          "drillTip": "Practice spotting halving vs. linear loops before memorizing formulas."
+        },
+        {
+          "topic": "Data Structures",
+          "score": 0,
+          "status": "Weak Area — Remediation Needed",
+          "level": "Remedial Foundation Mode (< 60%)",
+          "summary": "Think of data structures as containers with clear rules: Stack = LIFO (last in, first out), Queue = FIFO (first in, first out), Hash Table = direct key-to-index lookup.",
+          "drillTip": "Sketch 4-item diagrams and trace push/pop or enqueue/dequeue step by step."
+        },
+        {
+          "topic": "Artificial Intelligence",
+          "score": 100,
+          "status": "Mastered — Ready for Enrichment",
+          "level": "Advanced Enrichment Mode (≥ 80%)",
+          "summary": "Mastery achieved! Explore Deep Knowledge Tracing and syllabus-grounded RAG/Socratic tutoring guardrails.",
+          "drillTip": "Evaluate hallucination prevention and pedagogical alignment."
+        }
+      ],
+      "updatedAt": "2026-12-13T22:38:33.681Z"
+    }
+  }
+}
