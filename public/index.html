@@ -642,11 +642,11 @@
         </select>
       </div>
 
-      <div class="drawer-section">
-        <h4>Local Ollama Engine</h4>
-        <input type="text" id="ollamaModel" value="llama3.2:1b" style="margin-bottom: 8px;" />
+     <div class="drawer-section">
+        <h4>AI Engine (Groq)</h4>
+        <input type="text" id="ollamaModel" value="openai/gpt-oss-120b" style="margin-bottom: 8px;" />
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          <button type="button" class="btn ghost" onclick="checkOllama()">Check Ollama</button>
+          <button type="button" class="btn ghost" onclick="checkOllama()">Check Engine</button>
           <span id="ollamaInfo" style="font-size: 0.8rem; color: var(--muted);">Checking...</span>
         </div>
       </div>
