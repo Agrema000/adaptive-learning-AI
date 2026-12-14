@@ -7,6 +7,8 @@ const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data', 'progress.json');
 const DEFAULT_OLLAMA_URL = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
 const DEFAULT_MODEL = process.env.OLLAMA_MODEL || 'llama3.2:1b';
+const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
 app.use(express.json());
 app.use(
@@ -204,7 +206,6 @@ function buildRecord(name, matric, nickname, masteryMap) {
   };
 }
 
-// Hardcoded demo students for instant "Load Existing User" testing
 const SEED_STUDENTS = {
   U24CS1001: buildRecord('Amina Bello', 'U24CS1001', 'Amina', {
     'Algorithms & Complexity': 100,
@@ -258,8 +259,54 @@ function writeDB(data) {
   }
 }
 
-// Seed on startup so demo matric numbers work immediately
 readDB();
+
+async function queryGroq(systemPrompt, userPrompt, timeoutMs = 20000, maxTokens = 180) {
+  if (!GROQ_API_KEY) return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const start = Date.now();
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${GROQ_API_KEY}`
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        temperature: 0.6,
+        max_tokens: maxTokens,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ]
+      })
+    });
+    clearTimeout(timer);
+
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error(`Groq HTTP ${res.status} in ${Date.now() - start}ms:`, errText);
+      return null;
+    }
+
+    const data = await res.json();
+    const content = data && data.choices && data.choices[0] && data.choices[0].message
+      ? data.choices[0].message.content
+      : null;
+
+    console.log(`Groq replied in ${Date.now() - start}ms (${GROQ_MODEL})`);
+    return content ? content.trim() : null;
+  } catch (err) {
+    clearTimeout(timer);
+    console.error(`Groq error after ${Date.now() - start}ms:`, err.name, err.message);
+    return null;
+  }
+}
 
 async function queryOllama(prompt, model = DEFAULT_MODEL, timeoutMs = 60000, maxTokens = 160) {
   const controller = new AbortController();
@@ -297,6 +344,16 @@ async function queryOllama(prompt, model = DEFAULT_MODEL, timeoutMs = 60000, max
 }
 
 app.get('/api/ollama-status', async (req, res) => {
+  if (GROQ_API_KEY) {
+    return res.json({
+      online: true,
+      provider: 'groq',
+      model: GROQ_MODEL,
+      installedModels: [GROQ_MODEL],
+      url: 'https://api.groq.com/openai/v1/chat/completions'
+    });
+  }
+
   const model = (req.query.model || DEFAULT_MODEL).trim();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 4000);
@@ -308,13 +365,14 @@ app.get('/api/ollama-status', async (req, res) => {
     const models = (tagData.models || []).map((m) => m.name);
     res.json({
       online: true,
+      provider: 'ollama',
       model,
       installedModels: models,
       url: DEFAULT_OLLAMA_URL
     });
   } catch (_) {
     clearTimeout(timer);
-    res.json({ online: false, model, installedModels: [], url: DEFAULT_OLLAMA_URL });
+    res.json({ online: false, provider: 'ollama', model, installedModels: [], url: DEFAULT_OLLAMA_URL });
   }
 });
 
@@ -426,32 +484,37 @@ app.post('/api/tutor', async (req, res) => {
 
   if (studentQuery && studentQuery.trim().length > 0) {
     const weakNote = weakTopics.length ? ` Weak areas: ${weakTopics.join(', ')}.` : '';
-    const prompt = `Socratic CS tutor for ${nickname}.${weakNote} Keep it brief (2-3 short sentences), address ${nickname}, do NOT give the final answer directly, and ask one guiding question.\nQuestion: ${studentQuery.trim()}`;
+    const systemPrompt = `You are a friendly, sharp Socratic CS tutor for ${nickname}.${weakNote} Address ${nickname} naturally, keep replies concise (2-3 short sentences), do NOT give away the final answer directly, and end with one clear guiding question.`;
+    const userPrompt = studentQuery.trim();
 
-    const ollamaReply = await queryOllama(prompt, model, 60000, 160);
-    const source = ollamaReply ? `Ollama (${model}) • Socratic Mode` : 'Socratic Engine (Fallback)';
-    const reply =
-      ollamaReply ||
-      (studentQuery.toLowerCase().includes('big o') ||
-      studentQuery.toLowerCase().includes('complexity') ||
-      studentQuery.toLowerCase().includes('binary')
-        ? `Hey ${nickname}, think about how steps grow when input size doubles. Halving a sorted list each step gives O(log n). What happens if you check every element one by one?`
-        : studentQuery.toLowerCase().includes('stack') ||
-          studentQuery.toLowerCase().includes('queue') ||
-          studentQuery.toLowerCase().includes('hash')
-        ? `Hey ${nickname}, compare exit order: a Stack pops the newest item first (LIFO), while a Queue dequeues the oldest first (FIFO). Which fits function call returns?`
-        : studentQuery.toLowerCase().includes('ai') ||
-          studentQuery.toLowerCase().includes('tracing') ||
-          studentQuery.toLowerCase().includes('supervised')
-        ? `Hey ${nickname}, Knowledge Tracing tracks mastery per concept over time. Does your problem predict a discrete category label or a continuous number?`
-        : `Hey ${nickname}, let's break "${studentQuery.trim()}" down simply: what input goes in first, and what step transforms it? What do you spot first?`);
+    let reply = await queryGroq(systemPrompt, userPrompt);
+    let source = `Groq (${GROQ_MODEL}) • Socratic Mode`;
+
+    if (!reply) {
+      const ollamaPrompt = `${systemPrompt}\nStudent asks: ${userPrompt}`;
+      reply = await queryOllama(ollamaPrompt, model, 60000, 160);
+      source = reply ? `Ollama (${model}) • Socratic Mode` : 'Socratic Engine (Fallback)';
+    }
+
+    if (!reply) {
+      const lower = userPrompt.toLowerCase();
+      if (lower.includes('big o') || lower.includes('complexity') || lower.includes('binary')) {
+        reply = `Hey ${nickname}, think about how steps grow when input size doubles. Halving a sorted list each step gives O(log n). What happens if you check every element one by one?`;
+      } else if (lower.includes('stack') || lower.includes('queue') || lower.includes('hash')) {
+        reply = `Hey ${nickname}, compare exit order: a Stack pops the newest item first (LIFO), while a Queue dequeues the oldest first (FIFO). Which fits function call returns?`;
+      } else if (lower.includes('ai') || lower.includes('tracing') || lower.includes('supervised')) {
+        reply = `Hey ${nickname}, Knowledge Tracing tracks mastery per concept over time. Does your problem predict a discrete category label or a continuous number?`;
+      } else {
+        reply = `Hey ${nickname}, let's break "${userPrompt}" down simply: what input goes in first, and what step transforms it? What do you spot first?`;
+      }
+    }
 
     if (matric) {
       const db = readDB();
       const key = matric.trim().toUpperCase();
       if (db.students[key]) {
         db.students[key].history = (db.students[key].history || []).slice(-12).concat([
-          { user: studentQuery.trim(), ai: reply, source }
+          { user: userPrompt, ai: reply, source }
         ]);
         writeDB(db);
       }
